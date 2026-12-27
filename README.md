@@ -3,8 +3,8 @@
 A beginner-friendly full-stack e-commerce app (inspired by Amazon, no real payments).
 Built for the Skill Turtle Beginner Builder Challenge.
 
-**Live site:** _add your Vercel link_  
-**Backend API:** _add your Render link_
+**Live site:** https://ecommerce-app-psi-beryl.vercel.app
+**Backend API:** https://ecommerce-backend-bl00.onrender.com
 
 ## Features
 - Browse products and open a product details page

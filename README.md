@@ -1,15 +1,14 @@
 # ShopEasy - Full-Stack E-Commerce App
 
-A simple full-stack e-commerce website inspired by Amazon, built as a beginner project for the **Skill Turtle Beginner Builder Challenge**. Users can browse products, search and filter by category, create an account, manage a shopping cart and place a dummy order. There are no real payments.
+A simple full-stack e-commerce website inspired by Amazon, built as a beginner project for the **Skill Turtle Beginner Builder Challenge**. Users can browse products, search and filter by category, create an account, manage a shopping cart, and place a dummy order. There are no real payments.
 
 | | |
 |---|---|
 | **Live site** | https://ecommerce-app-psi-beryl.vercel.app |
 | **Backend API** | https://ecommerce-backend-bl00.onrender.com |
 | **GitHub repository** | https://github.com/Srijan4920/Ecommerce-app |
-| **Demo video (1-2 min)** | _add your link here_ |
 
-> **Note:** The backend runs on Render's free plan, which goes to sleep after 15 minutes without traffic. The first request after a quiet period can take about a minute while it wakes up.
+> **Note:** The backend runs on Render's free plan, which goes to sleep after 15 minutes without traffic. The first request after a quiet period can take about a minute to wake up.
 
 ---
 

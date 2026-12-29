@@ -11,7 +11,9 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <div className="status">
+        <div className="empty-icon">🛒</div>
         <h1>Your cart is empty</h1>
+        <p>Looks like you haven't added anything yet.</p>
         <Link to="/" className="btn btn-primary">
           Continue shopping
         </Link>

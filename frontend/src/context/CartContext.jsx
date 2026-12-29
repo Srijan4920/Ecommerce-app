@@ -60,12 +60,17 @@ export function CartProvider({ children }) {
   // and asks the server first for logged-in users.
   const run = async (serverCall, localUpdate) => {
     setCartError("");
-    if (!user) return setItems(localUpdate);
+    if (!user) {
+      setItems(localUpdate);
+      return true;
+    }
     try {
       const res = await serverCall();
       setItems(res.data.items);
+      return true;
     } catch (err) {
       setCartError(err.response?.data?.error || "Cart update failed");
+      return false; // lets the caller know the update failed
     }
   };
 

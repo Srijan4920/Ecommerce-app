@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
+import WishlistButton from "./WishlistButton.jsx";
 
 export const formatPrice = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
@@ -23,10 +24,13 @@ export default function ProductCard({ product }) {
 
   return (
     <div className="card">
-      <Link to={`/product/${product._id}`} className="card-image">
-        <img src={product.image} alt={product.name} loading="lazy" />
-        {product.category && <span className="card-tag">{product.category}</span>}
-      </Link>
+      <div className="card-media">
+        <Link to={`/product/${product._id}`} className="card-image">
+          <img src={product.image} alt={product.name} loading="lazy" />
+          {product.category && <span className="card-tag">{product.category}</span>}
+        </Link>
+        <WishlistButton product={product} />
+      </div>
       <div className="card-body">
         <h3>
           <Link to={`/product/${product._id}`}>{product.name}</Link>

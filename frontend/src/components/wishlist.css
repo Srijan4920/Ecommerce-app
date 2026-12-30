@@ -1,0 +1,39 @@
+/* Heart buttons used on product cards and the product page */
+.card-media {
+  position: relative;
+}
+.wish-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4b5563;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease, color 0.15s;
+}
+.wish-btn:hover {
+  transform: scale(1.12);
+  color: #dc2626;
+}
+.wish-btn.saved {
+  color: #dc2626;
+}
+.wish-full {
+  width: 100%;
+  margin-top: 10px;
+}
+.wish-full.saved {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}

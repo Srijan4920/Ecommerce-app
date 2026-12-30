@@ -4,6 +4,7 @@ import api, { getErrorMessage } from "../services/api.js";
 import { useCart } from "../context/CartContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import ProductCard, { formatPrice } from "../components/ProductCard.jsx";
+import WishlistButton from "../components/WishlistButton.jsx";
 
 export default function ProductDetails() {
   const { id } = useParams(); // the :id from the URL /product/:id
@@ -113,6 +114,7 @@ export default function ProductDetails() {
               {added ? "Added ✓" : "Add to Cart"}
             </button>
           </div>
+          <WishlistButton product={product} variant="full" />
 
           <ul className="assurances">
             <li>🚚 Fast delivery</li>

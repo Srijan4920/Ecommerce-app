@@ -7,6 +7,7 @@ import ProfileSidebar from "../components/profile/ProfileSidebar.jsx";
 import PersonalInfo from "../components/profile/PersonalInfo.jsx";
 import SectionPlaceholder from "../components/profile/SectionPlaceholder.jsx";
 import AddressSection from "../components/profile/AddressSection.jsx";
+import WishlistSection from "../components/profile/WishlistSection.jsx";
 import OrdersSection from "../components/profile/OrdersSection.jsx";
 import "../components/profile/profile.css";
 
@@ -62,6 +63,8 @@ export default function Profile() {
         return <AddressSection />;
       case "orders":
         return <OrdersSection />;
+      case "wishlist":
+        return <WishlistSection />;
       default: {
         const tab = TABS.find((t) => t.id === activeTab);
         return <SectionPlaceholder title={tab.label} icon={tab.icon} />;

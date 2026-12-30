@@ -815,3 +815,78 @@ a.pf-item-name:hover {
     gap: 0;
   }
 }
+
+/* ---------- Wishlist ---------- */
+.pf-wish-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.pf-wish-ph {
+  height: 300px;
+  border-radius: var(--radius);
+}
+.pf-wish-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  animation: fadeUp 0.3s ease both;
+}
+.pf-wish-img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--bg);
+  overflow: hidden;
+}
+.pf-wish-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf-wish-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.pf-wish-body h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.pf-wish-body h3 a:hover {
+  color: var(--accent-dark);
+}
+.pf-wish-body .price {
+  margin: 0;
+}
+.pf-wish-body .btn {
+  margin-top: auto;
+}
+.pf-wish-body .pf-link {
+  align-self: center;
+}
+
+@media (max-width: 960px) {
+  .pf-wish-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .pf-wish-grid {
+    gap: 10px;
+  }
+  .pf-wish-body {
+    padding: 10px;
+  }
+  .pf-wish-body h3 {
+    font-size: 0.9rem;
+  }
+  .pf-wish-body .btn {
+    padding: 8px 4px;
+    font-size: 0.82rem;
+  }
+}

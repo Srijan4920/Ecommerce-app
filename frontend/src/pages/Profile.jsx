@@ -1,147 +1,67 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import api, { getErrorMessage } from "../services/api.js";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useCart } from "../context/CartContext.jsx";
-import { formatPrice } from "../components/ProductCard.jsx";
+import { dummyProfileExtras } from "../data/dummyProfile.js";
+import ProfileHeader from "../components/profile/ProfileHeader.jsx";
+import ProfileSidebar from "../components/profile/ProfileSidebar.jsx";
+import SectionPlaceholder from "../components/profile/SectionPlaceholder.jsx";
+import OrdersSection from "../components/profile/OrdersSection.jsx";
+import "../components/profile/profile.css";
 
-const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+// The sections of the profile page. The open one is stored in the address bar
+// (/profile?tab=orders), so a refresh or a shared link opens the same section.
+const TABS = [
+  { id: "personal", label: "Personal Information", icon: "👤" },
+  { id: "addresses", label: "Addresses", icon: "📍" },
+  { id: "orders", label: "My Orders", icon: "📦" },
+  { id: "wishlist", label: "Wishlist", icon: "❤️" },
+  { id: "settings", label: "Account Settings", icon: "⚙️" },
+];
 
 export default function Profile() {
   const { user, logout } = useAuth();
-  const { totalItems } = useCart();
   const navigate = useNavigate();
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [openId, setOpenId] = useState(null); // which order is expanded
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  useEffect(() => {
-    api
-      .get("/orders")
-      .then((res) => setOrders(res.data))
-      .catch((err) => setError(getErrorMessage(err, "Could not load your orders")))
-      .finally(() => setLoading(false));
-  }, []);
+  // Which tab is open? Fall back to the first one if the address is missing or wrong.
+  const requestedTab = searchParams.get("tab");
+  const activeTab = TABS.some((t) => t.id === requestedTab) ? requestedTab : TABS[0].id;
+  const openTab = (id) => setSearchParams({ tab: id });
+
+  // Real name + email from the logged-in user, extras from dummy data for now
+  const nameParts = user.name.trim().split(/\s+/);
+  const profile = {
+    firstName: nameParts[0],
+    lastName: nameParts.slice(1).join(" "),
+    fullName: user.name,
+    email: user.email,
+    ...dummyProfileExtras,
+  };
 
   const handleLogout = () => {
-    logout();
+    logout(); // clears the saved token and the user
     navigate("/");
   };
 
-  const totalSpent = orders.reduce((sum, o) => sum + o.total, 0);
-  const initials = user.name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  // Decide what to show in the big area on the right
+  const renderSection = () => {
+    switch (activeTab) {
+      case "orders":
+        return <OrdersSection />;
+      default: {
+        const tab = TABS.find((t) => t.id === activeTab);
+        return <SectionPlaceholder title={tab.label} icon={tab.icon} />;
+      }
+    }
+  };
 
   return (
-    <>
-      <h1 className="page-title">My Account</h1>
+    <div className="pf-page">
+      <ProfileHeader profile={profile} onEdit={() => openTab("personal")} />
 
-      <div className="profile-layout">
-        <aside className="profile-card">
-          <div className="avatar" aria-hidden="true">
-            {initials}
-          </div>
-          <h2>{user.name}</h2>
-          <p className="profile-email">{user.email}</p>
-
-          <div className="profile-stats">
-            <div>
-              <strong>{loading ? "–" : orders.length}</strong>
-              <span>Orders</span>
-            </div>
-            <div>
-              <strong>{loading ? "–" : formatPrice(totalSpent)}</strong>
-              <span>Total spent</span>
-            </div>
-            <div>
-              <strong>{totalItems}</strong>
-              <span>In cart</span>
-            </div>
-          </div>
-
-          <Link to="/cart" className="btn btn-outline btn-large">
-            View cart
-          </Link>
-          <button className="btn btn-outline btn-large logout-btn" onClick={handleLogout}>
-            Logout
-          </button>
-        </aside>
-
-        <section>
-          <h2 className="section-title">Order history</h2>
-
-          {loading ? (
-            <div className="orders" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="order skeleton order-ph" />
-              ))}
-            </div>
-          ) : error ? (
-            <p className="error">{error}</p>
-          ) : orders.length === 0 ? (
-            <div className="status success-box">
-              <div className="empty-icon">📦</div>
-              <p>You haven't placed any orders yet.</p>
-              <Link to="/" className="btn btn-primary">
-                Start shopping
-              </Link>
-            </div>
-          ) : (
-            <div className="orders">
-              {orders.map((o) => {
-                const open = openId === o._id;
-                const count = o.items.reduce((s, i) => s + i.quantity, 0);
-                return (
-                  <div className="order" key={o._id}>
-                    <button
-                      className="order-head"
-                      onClick={() => setOpenId(open ? null : o._id)}
-                      aria-expanded={open}
-                    >
-                      <div>
-                        <strong>Order #{o._id.slice(-6).toUpperCase()}</strong>
-                        <small>
-                          {formatDate(o.createdAt)} · {count} item{count === 1 ? "" : "s"}
-                        </small>
-                      </div>
-                      <div className="order-total">
-                        <strong>{formatPrice(o.total)}</strong>
-                        <span className={`chevron ${open ? "up" : ""}`}>▾</span>
-                      </div>
-                    </button>
-
-                    {open && (
-                      <div className="order-body">
-                        <ul>
-                          {o.items.map((i, idx) => (
-                            <li key={idx}>
-                              <span>
-                                {i.name} × {i.quantity}
-                              </span>
-                              <span>{formatPrice(i.price * i.quantity)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="order-ship">
-                          <strong>Delivering to:</strong> {o.name}, {o.phone}
-                          <br />
-                          {o.address}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
+      <div className="pf-layout">
+        <ProfileSidebar tabs={TABS} activeTab={activeTab} onSelect={openTab} onLogout={handleLogout} />
+        <div className="pf-content">{renderSection()}</div>
       </div>
-    </>
+    </div>
   );
 }

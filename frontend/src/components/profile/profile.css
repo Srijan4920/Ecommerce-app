@@ -1,0 +1,226 @@
+/* Styles for the profile section. All class names start with "pf-". */
+
+.pf-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- Header card ---------- */
+.pf-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.pf-header-banner {
+  height: 90px;
+  background: linear-gradient(120deg, #131921 0%, #232f3e 55%, #3b4a5f 100%);
+}
+.pf-header-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 0 24px 22px;
+  margin-top: -44px; /* pulls the avatar up over the banner */
+}
+.pf-avatar {
+  flex: none;
+  align-self: flex-start; /* stays at the top so it overlaps the banner */
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 4px solid var(--surface);
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--brand);
+  font-size: 2rem;
+  font-weight: 800;
+}
+.pf-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf-header-info {
+  flex: 1;
+  min-width: 0;
+  padding-top: 52px; /* keeps the text below the banner */
+}
+.pf-header-info h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+.pf-contact {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  word-break: break-all;
+}
+.pf-edit-btn {
+  flex: none;
+}
+
+/* ---------- Layout: sidebar + content ---------- */
+.pf-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.pf-content {
+  min-width: 0;
+}
+
+/* ---------- Sidebar ---------- */
+.pf-sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 10px;
+  position: sticky;
+  top: 130px;
+}
+.pf-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pf-tab {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.pf-tab:hover {
+  background: var(--bg);
+}
+.pf-tab.active {
+  background: #fff7e6;
+  color: var(--accent-dark);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.pf-tab-icon {
+  width: 22px;
+  text-align: center;
+}
+.pf-logout {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pf-logout:hover {
+  background: #fee2e2;
+}
+
+/* ---------- Content panels ---------- */
+.pf-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+.pf-panel-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+.pf-placeholder {
+  text-align: center;
+  color: var(--muted);
+  padding: 56px 24px;
+}
+.pf-placeholder h2 {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+.pf-placeholder p {
+  margin: 0;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 960px) {
+  .pf-layout {
+    grid-template-columns: 210px 1fr;
+  }
+}
+
+/* ---------- Mobile: sidebar becomes a scrolling tab bar ---------- */
+@media (max-width: 760px) {
+  .pf-header-body {
+    flex-wrap: wrap;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 0 16px 20px;
+  }
+  .pf-header-info {
+    padding-top: 0;
+  }
+  .pf-avatar {
+    align-self: center;
+  }
+  .pf-edit-btn {
+    width: 100%;
+  }
+  .pf-layout {
+    grid-template-columns: minmax(0, 1fr); /* stops wide tabs from stretching the page */
+  }
+  .pf-sidebar {
+    min-width: 0;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+  }
+  .pf-sidebar ul {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1 1 100%; /* tabs get their own full-width, scrollable row */
+    min-width: 0;
+  }
+  .pf-tab {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .pf-tab.active {
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+  .pf-logout {
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+  }
+  .pf-panel {
+    padding: 16px;
+  }
+}

@@ -1,94 +1,136 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import api, { getErrorMessage } from "../../services/api.js";
-import { formatPrice } from "../ProductCard.jsx";
+import { useToast } from "../../context/ToastContext.jsx";
+import { ORDER_STATUSES } from "../../utils/orderFormat.js";
+import OrderCard from "./OrderCard.jsx";
+import OrderDetails from "./OrderDetails.jsx";
 
-// NOTE: this is the order history we already had. It will be redesigned in step 4
-// (status badges, product images, order details).
-
-const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+// The "My Orders" tab. It shows the list of orders (with status filters) or,
+// when the address bar has ?order=<id>, the details of one order.
+// Keeping the open order in the address bar makes the browser's Back button work.
 
 export default function OrdersSection() {
+  const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedId = searchParams.get("order");
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [openId, setOpenId] = useState(null); // which order is expanded
+  const [filter, setFilter] = useState("All");
+  const [cancelling, setCancelling] = useState(false);
 
-  useEffect(() => {
+  const loadOrders = () => {
+    setLoading(true);
+    setError("");
     api
       .get("/orders")
       .then((res) => setOrders(res.data))
       .catch((err) => setError(getErrorMessage(err, "Could not load your orders")))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(loadOrders, []);
+
+  const openOrder = (order) => setSearchParams({ tab: "orders", order: order._id });
+  const backToList = () => setSearchParams({ tab: "orders" });
+
+  const handleCancel = async (order) => {
+    setCancelling(true);
+    try {
+      const res = await api.put(`/orders/${order._id}/cancel`);
+      // swap the updated order into the list
+      setOrders((prev) => prev.map((o) => (o._id === order._id ? res.data.order : o)));
+      showToast("Order cancelled");
+    } catch (err) {
+      showToast(getErrorMessage(err, "Could not cancel the order"), "error");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  // ---------- Loading / error ----------
+  if (loading) {
+    return (
+      <div className="pf-panel" aria-hidden="true">
+        <div className="skeleton line w30 tall" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="skeleton pf-order-ph" />
+        ))}
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="pf-panel status">
+        <p className="error">{error}</p>
+        <button className="btn btn-primary" onClick={loadOrders}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  // ---------- One order ----------
+  if (selectedId) {
+    const order = orders.find((o) => o._id === selectedId);
+    if (!order) {
+      return (
+        <div className="pf-panel status">
+          <div className="empty-icon">🔍</div>
+          <p>We couldn't find that order.</p>
+          <button className="btn btn-primary" onClick={backToList}>
+            Back to my orders
+          </button>
+        </div>
+      );
+    }
+    return <OrderDetails order={order} onBack={backToList} onCancel={handleCancel} cancelling={cancelling} />;
+  }
+
+  // ---------- List ----------
+  const counts = { All: orders.length };
+  ORDER_STATUSES.forEach((s) => (counts[s] = orders.filter((o) => o.status === s).length));
+  const visible = filter === "All" ? orders : orders.filter((o) => o.status === filter);
+
+  if (orders.length === 0) {
+    return (
+      <div className="pf-panel status">
+        <div className="empty-icon">📦</div>
+        <p>You haven't placed any orders yet.</p>
+        <Link to="/" className="btn btn-primary">
+          Start shopping
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="pf-panel">
       <h2 className="pf-panel-title">My Orders</h2>
 
-      {loading ? (
-        <div className="orders" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="order skeleton order-ph" />
-          ))}
-        </div>
-      ) : error ? (
-        <p className="error">{error}</p>
-      ) : orders.length === 0 ? (
-        <div className="status">
-          <div className="empty-icon">📦</div>
-          <p>You haven't placed any orders yet.</p>
-          <Link to="/" className="btn btn-primary">
-            Start shopping
-          </Link>
-        </div>
-      ) : (
-        <div className="orders">
-          {orders.map((o) => {
-            const open = openId === o._id;
-            const count = o.items.reduce((s, i) => s + i.quantity, 0);
-            return (
-              <div className="order" key={o._id}>
-                <button
-                  className="order-head"
-                  onClick={() => setOpenId(open ? null : o._id)}
-                  aria-expanded={open}
-                >
-                  <div>
-                    <strong>Order #{o._id.slice(-6).toUpperCase()}</strong>
-                    <small>
-                      {formatDate(o.createdAt)} · {count} item{count === 1 ? "" : "s"}
-                    </small>
-                  </div>
-                  <div className="order-total">
-                    <strong>{formatPrice(o.total)}</strong>
-                    <span className={`chevron ${open ? "up" : ""}`}>▾</span>
-                  </div>
-                </button>
+      <div className="pf-filters" role="tablist" aria-label="Filter orders by status">
+        {["All", ...ORDER_STATUSES].map((f) => (
+          <button
+            key={f}
+            role="tab"
+            aria-selected={filter === f}
+            className={`pf-filter ${filter === f ? "active" : ""}`}
+            onClick={() => setFilter(f)}
+          >
+            {f} <span>{counts[f]}</span>
+          </button>
+        ))}
+      </div>
 
-                {open && (
-                  <div className="order-body">
-                    <ul>
-                      {o.items.map((i, idx) => (
-                        <li key={idx}>
-                          <span>
-                            {i.name} × {i.quantity}
-                          </span>
-                          <span>{formatPrice(i.price * i.quantity)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="order-ship">
-                      <strong>Delivering to:</strong> {o.name}, {o.phone}
-                      <br />
-                      {o.address}
-                    </p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {visible.length === 0 ? (
+        <p className="pf-empty-filter">No {filter.toLowerCase()} orders.</p>
+      ) : (
+        <div className="pf-orders">
+          {visible.map((o) => (
+            <OrderCard key={o._id} order={o} onView={openOrder} />
+          ))}
         </div>
       )}
     </div>

@@ -3,8 +3,25 @@ const Cart = require("../models/Cart");
 const Order = require("../models/Order");
 const auth = require("../middleware/auth");
 
+const mongoose = require("mongoose");
+
 const router = express.Router();
 router.use(auth);
+
+// Shape an order for the browser: make sure every item has an image
+// (older orders were saved without one, so we fall back to the product's current image)
+function formatOrder(order) {
+  const obj = order.toObject();
+  obj.status = obj.status || "Processing";
+  obj.items = obj.items.map((i) => ({
+    product: i.product ? i.product._id || i.product : null,
+    name: i.name,
+    price: i.price,
+    quantity: i.quantity,
+    image: i.image || (i.product && i.product.image) || "",
+  }));
+  return obj;
+}
 
 // POST /api/orders  { name, phone, address }
 // The order is built from the cart stored in the database, so the
@@ -27,6 +44,7 @@ router.post("/", async (req, res) => {
       name: i.product.name,
       price: i.product.price,
       quantity: i.quantity,
+      image: i.product.image,
     }));
     const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
@@ -51,10 +69,34 @@ router.post("/", async (req, res) => {
 // GET /api/orders  -> the logged-in user's past orders
 router.get("/", async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user.id }).sort({ createdAt: -1 });
-    res.json(orders);
+    const orders = await Order.find({ user: req.user.id })
+      .sort({ createdAt: -1 })
+      .populate("items.product", "image");
+    res.json(orders.map(formatOrder));
   } catch (err) {
     res.status(500).json({ error: "Could not load orders" });
+  }
+});
+
+// PUT /api/orders/:id/cancel  -> cancel an order (only while it is still "Processing")
+router.put("/:id/cancel", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: "Invalid order" });
+    }
+    // user: req.user.id means people can only cancel their own orders
+    const order = await Order.findOne({ _id: req.params.id, user: req.user.id });
+    if (!order) return res.status(404).json({ error: "Order not found" });
+
+    if ((order.status || "Processing") !== "Processing") {
+      return res.status(400).json({ error: "Only orders that are still processing can be cancelled" });
+    }
+
+    order.status = "Cancelled";
+    await order.save();
+    res.json({ order: formatOrder(order) });
+  } catch (err) {
+    res.status(500).json({ error: "Could not cancel the order" });
   }
 });
 

@@ -9,8 +9,14 @@ const orderSchema = new mongoose.Schema(
         name: String, // copied at order time so the order keeps its details
         price: Number,
         quantity: Number,
+        image: String, // copied too, so the picture stays even if the product changes
       },
     ],
+    status: {
+      type: String,
+      enum: ["Processing", "Shipped", "Delivered", "Cancelled"],
+      default: "Processing",
+    },
     total: { type: Number, required: true },
     name: { type: String, required: true },
     phone: { type: String, required: true },

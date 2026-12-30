@@ -327,7 +327,7 @@
   width: 16px;
   height: 16px;
 }
-.pf-clear {
+.link-btn.pf-clear {
   font-size: 0.85rem;
   color: var(--muted);
   text-decoration: underline;
@@ -425,17 +425,17 @@
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
-.pf-link {
+.link-btn.pf-link {
   font-size: 0.9rem;
   font-weight: 600;
   color: #0b6bcb;
 }
-.pf-link:hover {
+.link-btn.pf-link:hover {
   text-decoration: underline;
   color: #0b6bcb;
 }
-.pf-link.danger,
-.pf-link.danger:hover {
+.link-btn.pf-link.danger,
+.link-btn.pf-link.danger:hover {
   color: var(--danger);
 }
 .pf-link:disabled {
@@ -634,12 +634,12 @@ a.pf-item-name:hover {
 }
 
 /* order details */
-.pf-back {
+.link-btn.pf-back {
   color: #0b6bcb;
   font-weight: 600;
   margin-bottom: 14px;
 }
-.pf-back:hover {
+.link-btn.pf-back:hover {
   text-decoration: underline;
   color: #0b6bcb;
 }

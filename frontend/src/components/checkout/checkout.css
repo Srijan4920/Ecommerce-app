@@ -1,0 +1,187 @@
+/* Styles for the checkout page. All class names start with "co-". */
+
+/* ---------- Step indicator ---------- */
+.co-steps {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.co-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.co-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--border);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.co-steps li.current {
+  color: var(--text);
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.co-steps li.current .co-dot {
+  background: var(--accent);
+  color: var(--brand);
+}
+.co-steps li.done {
+  color: var(--text);
+}
+.co-steps li.done .co-dot {
+  background: var(--success);
+  color: #fff;
+}
+
+/* ---------- Panels ---------- */
+.co-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  min-width: 0;
+}
+.co-panel.status {
+  padding: 40px 24px;
+}
+.co-title {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+}
+
+/* ---------- Address picker ---------- */
+.co-address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.co-address-ph {
+  height: 100px;
+  margin-top: 14px;
+  border-radius: var(--radius);
+}
+.co-address {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.co-address:hover {
+  border-color: #cbd5e1;
+}
+.co-address.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: #fffdf7;
+}
+.co-address input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-dark);
+  flex: none;
+}
+.co-address-body {
+  min-width: 0;
+}
+.co-address-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.co-address-body p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.co-address-body .co-address-phone {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+/* ---------- Review step ---------- */
+.co-review-address {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.co-review-address small {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.co-review-address p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.co-panel .form-note {
+  margin-top: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  .co-panel {
+    padding: 16px;
+  }
+  .co-steps li {
+    flex: 1;
+    font-size: 0.8rem;
+    padding-right: 10px;
+  }
+}
+
+/* ---------- "+ Add a new address" ---------- */
+.co-add-btn {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: #0b6bcb;
+  cursor: pointer;
+}
+.co-add-btn:hover {
+  border-color: var(--accent);
+  background: #fffdf7;
+}
+.co-limit-note {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+}

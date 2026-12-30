@@ -24,7 +24,7 @@ export function WishlistProvider({ children }) {
     setLoadError("");
     api
       .get("/wishlist")
-      .then((res) => setItems(res.data.items))
+      .then((res) => setItems(res.data.items || []))
       .catch((err) => setLoadError(getErrorMessage(err, "Could not load your wishlist")))
       .finally(() => setLoading(false));
   };
@@ -45,7 +45,7 @@ export function WishlistProvider({ children }) {
   const addToWishlist = async (product) => {
     try {
       const res = await api.post(`/wishlist/${product._id}`);
-      setItems(res.data.items);
+      setItems(res.data.items || []);
       return true;
     } catch (err) {
       showToast(getErrorMessage(err, "Could not save to your wishlist"), "error");
@@ -56,7 +56,7 @@ export function WishlistProvider({ children }) {
   const removeFromWishlist = async (productId) => {
     try {
       const res = await api.delete(`/wishlist/${productId}`);
-      setItems(res.data.items);
+      setItems(res.data.items || []);
       return true;
     } catch (err) {
       showToast(getErrorMessage(err, "Could not remove from your wishlist"), "error");

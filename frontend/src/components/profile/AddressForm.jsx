@@ -11,7 +11,7 @@ import { INDIAN_STATES } from "../../data/indianStates.js";
 //   saving      - true while the request is running
 //   error       - error text from the server to show at the top
 //   onSubmit    - function(formValues) called with the cleaned values
-//   onCancel    - function() called when "Cancel" is clicked
+//   onCancel    - function() called when "Cancel" is clicked (leave it out to hide the button)
 
 export default function AddressForm({ initial, isEditing, lockDefault, saving, error, onSubmit, onCancel }) {
   const [form, setForm] = useState(initial);
@@ -132,9 +132,11 @@ export default function AddressForm({ initial, isEditing, lockDefault, saving, e
       </div>
 
       <div className="pf-form-actions">
-        <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
+        {onCancel && (
+          <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>
+            Cancel
+          </button>
+        )}
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? "Saving..." : isEditing ? "Save changes" : "Save address"}
         </button>

@@ -27,6 +27,7 @@ app.use("/api/products", require("./routes/products"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/cart", require("./routes/cart"));
 app.use("/api/orders", require("./routes/orders"));
+app.use("/api/addresses", require("./routes/addresses"));
 
 // Unknown route
 app.use((req, res) => res.status(404).json({ error: "Route not found" }));

@@ -278,7 +278,7 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
-.pf-field input:not([type="radio"]) {
+.pf-field input:not([type="radio"]):not([type="checkbox"]) {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -321,7 +321,8 @@
   font-weight: 500 !important;
   cursor: pointer;
 }
-.pf-radio input {
+.pf-radio input[type="radio"],
+.pf-radio input[type="checkbox"] {
   accent-color: var(--accent-dark);
   width: 16px;
   height: 16px;
@@ -347,5 +348,123 @@
   }
   .pf-form-actions .btn {
     flex: 1;
+  }
+}
+
+/* ---------- Addresses ---------- */
+.pf-field select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  width: 100%;
+  background: var(--surface);
+}
+.pf-field select:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+.pf-address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.pf-address-ph {
+  height: 190px;
+  border-radius: var(--radius);
+}
+.pf-address {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  animation: fadeUp 0.3s ease both;
+}
+.pf-address.is-default {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background: #fffdf7;
+}
+.pf-address-top {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.pf-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+}
+.pf-chip.default {
+  background: #dcfce7;
+  color: var(--success);
+}
+.pf-address h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+.pf-address-lines {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.pf-address-phone {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+}
+.pf-address-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.pf-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b6bcb;
+}
+.pf-link:hover {
+  text-decoration: underline;
+  color: #0b6bcb;
+}
+.pf-link.danger,
+.pf-link.danger:hover {
+  color: var(--danger);
+}
+.pf-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pf-confirm {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pf-confirm .btn {
+  padding: 6px 12px;
+}
+.pf-btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.pf-btn-danger:hover {
+  background: #b91c1c;
+}
+@media (max-width: 900px) {
+  .pf-address-grid {
+    grid-template-columns: 1fr;
   }
 }

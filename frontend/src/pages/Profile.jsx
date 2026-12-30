@@ -6,6 +6,7 @@ import ProfileHeader from "../components/profile/ProfileHeader.jsx";
 import ProfileSidebar from "../components/profile/ProfileSidebar.jsx";
 import PersonalInfo from "../components/profile/PersonalInfo.jsx";
 import SectionPlaceholder from "../components/profile/SectionPlaceholder.jsx";
+import AddressSection from "../components/profile/AddressSection.jsx";
 import OrdersSection from "../components/profile/OrdersSection.jsx";
 import "../components/profile/profile.css";
 
@@ -57,6 +58,8 @@ export default function Profile() {
             onClose={() => setSearchParams({ tab: "personal" })}
           />
         );
+      case "addresses":
+        return <AddressSection />;
       case "orders":
         return <OrdersSection />;
       default: {

@@ -1,8 +1,10 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { dummyProfileExtras } from "../data/dummyProfile.js";
+import { formatPhone } from "../utils/profileFormat.js";
 import ProfileHeader from "../components/profile/ProfileHeader.jsx";
 import ProfileSidebar from "../components/profile/ProfileSidebar.jsx";
+import PersonalInfo from "../components/profile/PersonalInfo.jsx";
 import SectionPlaceholder from "../components/profile/SectionPlaceholder.jsx";
 import OrdersSection from "../components/profile/OrdersSection.jsx";
 import "../components/profile/profile.css";
@@ -26,6 +28,8 @@ export default function Profile() {
   const requestedTab = searchParams.get("tab");
   const activeTab = TABS.some((t) => t.id === requestedTab) ? requestedTab : TABS[0].id;
   const openTab = (id) => setSearchParams({ tab: id });
+  // "Edit Profile" in the header opens the Personal Information tab straight in edit mode
+  const startEditing = searchParams.get("edit") === "1";
 
   // Real name + email from the logged-in user, extras from dummy data for now
   const nameParts = user.name.trim().split(/\s+/);
@@ -34,6 +38,7 @@ export default function Profile() {
     lastName: nameParts.slice(1).join(" "),
     fullName: user.name,
     email: user.email,
+    phone: formatPhone(user.phone),
     ...dummyProfileExtras,
   };
 
@@ -45,6 +50,13 @@ export default function Profile() {
   // Decide what to show in the big area on the right
   const renderSection = () => {
     switch (activeTab) {
+      case "personal":
+        return (
+          <PersonalInfo
+            startEditing={startEditing}
+            onClose={() => setSearchParams({ tab: "personal" })}
+          />
+        );
       case "orders":
         return <OrdersSection />;
       default: {
@@ -56,7 +68,7 @@ export default function Profile() {
 
   return (
     <div className="pf-page">
-      <ProfileHeader profile={profile} onEdit={() => openTab("personal")} />
+      <ProfileHeader profile={profile} onEdit={() => setSearchParams({ tab: "personal", edit: "1" })} />
 
       <div className="pf-layout">
         <ProfileSidebar tabs={TABS} activeTab={activeTab} onSelect={openTab} onLogout={handleLogout} />

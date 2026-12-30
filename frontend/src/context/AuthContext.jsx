@@ -41,8 +41,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  // Called after the profile is updated so the whole app shows the new details
+  const updateUser = (newUser) => setUser(newUser);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

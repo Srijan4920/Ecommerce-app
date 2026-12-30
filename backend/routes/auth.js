@@ -9,6 +9,16 @@ const router = express.Router();
 const createToken = (userId) =>
   jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
+// The user details we are allowed to send to the browser (never the password)
+const publicUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone || "",
+  dateOfBirth: user.dateOfBirth || "",
+  gender: user.gender || "",
+});
+
 // POST /api/auth/signup
 router.post("/signup", async (req, res) => {
   try {
@@ -29,7 +39,7 @@ router.post("/signup", async (req, res) => {
 
     res.status(201).json({
       token: createToken(user._id),
-      user: { id: user._id, name: user.name, email: user.email },
+      user: publicUser(user),
     });
   } catch (err) {
     res.status(500).json({ error: "Signup failed" });
@@ -54,7 +64,7 @@ router.post("/login", async (req, res) => {
 
     res.json({
       token: createToken(user._id),
-      user: { id: user._id, name: user.name, email: user.email },
+      user: publicUser(user),
     });
   } catch (err) {
     res.status(500).json({ error: "Login failed" });
@@ -66,9 +76,65 @@ router.get("/me", auth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select("-password");
     if (!user) return res.status(401).json({ error: "User not found" });
-    res.json({ user: { id: user._id, name: user.name, email: user.email } });
+    res.json({ user: publicUser(user) });
   } catch (err) {
     res.status(500).json({ error: "Could not load user" });
+  }
+});
+
+// PUT /api/auth/profile  -> update the logged-in user's personal information
+// body: { firstName, lastName, email, phone, dateOfBirth, gender }
+router.put("/profile", auth, async (req, res) => {
+  try {
+    // read a field safely: anything that is not text becomes ""
+    const text = (value) => (typeof value === "string" ? value.trim() : "");
+
+    const firstName = text(req.body.firstName);
+    const lastName = text(req.body.lastName);
+    const email = text(req.body.email).toLowerCase();
+    const dateOfBirth = text(req.body.dateOfBirth);
+    const gender = text(req.body.gender);
+    // accept "98765 43210", "+91 98765-43210" etc. and keep just the 10 digits
+    let phone = text(req.body.phone).replace(/[\s-]/g, "");
+    if (phone.startsWith("+91")) phone = phone.slice(3);
+
+    if (!firstName) return res.status(400).json({ error: "First name is required" });
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      return res.status(400).json({ error: "Please enter a valid email address" });
+    }
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+      return res.status(400).json({ error: "Please enter a valid 10-digit mobile number" });
+    }
+    if (!["", "male", "female", "other"].includes(gender)) {
+      return res.status(400).json({ error: "Invalid gender value" });
+    }
+    if (dateOfBirth) {
+      const dob = new Date(dateOfBirth);
+      const valid = /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) && !isNaN(dob);
+      if (!valid || dob > new Date() || dob.getFullYear() < 1900) {
+        return res.status(400).json({ error: "Please enter a valid date of birth" });
+      }
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    // the email must stay unique across all accounts
+    if (email !== user.email) {
+      const taken = await User.findOne({ email });
+      if (taken) return res.status(400).json({ error: "That email is already used by another account" });
+    }
+
+    user.name = `${firstName} ${lastName}`.trim();
+    user.email = email;
+    user.phone = phone;
+    user.dateOfBirth = dateOfBirth;
+    user.gender = gender;
+    await user.save();
+
+    res.json({ user: publicUser(user) });
+  } catch (err) {
+    res.status(500).json({ error: "Could not update profile" });
   }
 });
 

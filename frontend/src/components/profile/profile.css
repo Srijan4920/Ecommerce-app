@@ -224,3 +224,128 @@
     padding: 16px;
   }
 }
+
+/* ---------- Personal information (view + edit) ---------- */
+.pf-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pf-panel-head .pf-panel-title {
+  margin: 0;
+}
+.pf-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+  margin: 0;
+}
+.pf-info-grid dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.pf-info-grid dd {
+  margin: 0;
+  font-weight: 600;
+  word-break: break-word;
+}
+.pf-not-set {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 20px;
+}
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.pf-field.full {
+  grid-column: 1 / -1;
+}
+.pf-field label,
+.pf-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pf-field input:not([type="radio"]) {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  width: 100%;
+  background: var(--surface);
+}
+.pf-field input:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+.pf-phone-input {
+  display: flex;
+  align-items: stretch;
+}
+.pf-phone-input span {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.pf-phone-input input {
+  border-radius: 0 8px 8px 0 !important;
+}
+.pf-radios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+.pf-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.pf-radio input {
+  accent-color: var(--accent-dark);
+  width: 16px;
+  height: 16px;
+}
+.pf-clear {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: underline;
+}
+.pf-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+  .pf-info-grid,
+  .pf-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .pf-form-actions .btn {
+    flex: 1;
+  }
+}

@@ -8,7 +8,7 @@ import { formatPrice } from "../components/ProductCard.jsx";
 import CheckoutSteps from "../components/checkout/CheckoutSteps.jsx";
 import AddressPicker from "../components/checkout/AddressPicker.jsx";
 import AddressForm from "../components/profile/AddressForm.jsx";
-import { formatPhone } from "../utils/profileFormat.js";
+import OrderReview from "../components/checkout/OrderReview.jsx";
 import "../components/checkout/checkout.css";
 
 // Checkout in two steps:
@@ -97,6 +97,11 @@ export default function Checkout() {
         <p>
           Total: <strong>{formatPrice(order.total)}</strong> (dummy order, no payment taken)
         </p>
+        {selectedAddress && (
+          <p>
+            Delivering to {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pincode}
+          </p>
+        )}
         <Link to="/profile?tab=orders" className="btn btn-primary">
           View my orders
         </Link>{" "}
@@ -118,23 +123,25 @@ export default function Checkout() {
     );
   }
 
-  // Place the order.
-  // NOTE: for now we send the chosen address as name / phone / address text, which is what
-  // the backend accepts today. In sub-step 3 this changes to sending just the address id.
+  // Place the order. We send only the id of the chosen address: the server looks the
+  // address up and works out the total from the cart itself, so neither can be faked.
   const handlePlaceOrder = async () => {
     setError("");
     setSubmitting(true);
     try {
-      const a = selectedAddress;
-      const res = await api.post("/orders", {
-        name: a.fullName,
-        phone: a.phone,
-        address: `${a.house}, ${a.street}, ${a.city}, ${a.state} - ${a.pincode}`,
-      });
+      const res = await api.post("/orders", { addressId: selectedId });
       clearCartLocal();
       setOrder(res.data);
     } catch (err) {
-      setError(getErrorMessage(err, "Could not place order"));
+      const message = getErrorMessage(err, "Could not place order");
+      if (err.response?.status === 404) {
+        // the address no longer exists (maybe deleted in another tab): go and pick again
+        showToast(message, "error");
+        setStep(1);
+        loadAddresses();
+      } else {
+        setError(message);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -200,56 +207,49 @@ export default function Checkout() {
     );
   };
 
-  // ---------- Step 2: review and place the order ----------
-  const renderStepTwo = () => (
-    <div className="co-panel">
-      <h2 className="co-title">Review your order</h2>
-      {error && <p className="error">{error}</p>}
-
-      <div className="co-review-address">
-        <div>
-          <small>Delivering to</small>
-          <strong>{selectedAddress.fullName}</strong>
-          <p>
-            {selectedAddress.house}, {selectedAddress.street}
-            <br />
-            {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pincode}
-            <br />
-            📞 {formatPhone(selectedAddress.phone)}
-          </p>
-        </div>
-        <button className="link-btn pf-link" onClick={() => setStep(1)} disabled={submitting}>
-          Change
-        </button>
-      </div>
-
-      <button className="btn btn-primary btn-large" onClick={handlePlaceOrder} disabled={submitting}>
-        {submitting ? "Placing order..." : "Place Order"}
-      </button>
-      <p className="form-note">No real payment is taken. This is a demo.</p>
-    </div>
-  );
-
   return (
     <>
       <h1 className="page-title">Checkout</h1>
       <CheckoutSteps step={step} />
 
       <div className="cart-layout">
-        {step === 1 || !selectedAddress ? renderStepOne() : renderStepTwo()}
+        {step === 1 || !selectedAddress ? (
+          renderStepOne()
+        ) : (
+          <OrderReview
+            items={items}
+            address={selectedAddress}
+            onChange={() => setStep(1)}
+            onPlace={handlePlaceOrder}
+            submitting={submitting}
+            error={error}
+          />
+        )}
 
         <aside className="summary">
-          <h2>Order Summary</h2>
-          {items.map(({ product, quantity }) => (
-            <div className="summary-row" key={product._id}>
-              <span>
-                {product.name} × {quantity}
-              </span>
-              <span>{formatPrice(product.price * quantity)}</span>
-            </div>
-          ))}
+          {step === 2 && selectedAddress ? (
+            <>
+              <h2>Price details</h2>
+              <div className="summary-row">
+                <span>Items ({items.reduce((sum, i) => sum + i.quantity, 0)})</span>
+                <span>{formatPrice(totalPrice)}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>Order Summary</h2>
+              {items.map(({ product, quantity }) => (
+                <div className="summary-row" key={product._id}>
+                  <span>
+                    {product.name} × {quantity}
+                  </span>
+                  <span>{formatPrice(product.price * quantity)}</span>
+                </div>
+              ))}
+            </>
+          )}
           <div className="summary-row total">
-            <span>Total</span>
+            <span>{step === 2 && selectedAddress ? "Order total" : "Total"}</span>
             <span>{formatPrice(totalPrice)}</span>
           </div>
         </aside>

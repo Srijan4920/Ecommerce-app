@@ -185,3 +185,44 @@
   color: var(--muted);
   text-align: center;
 }
+
+/* ---------- Review: items list ---------- */
+.co-review-address strong {
+  margin-right: 8px;
+}
+.co-sub-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+.co-items {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.co-items li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+}
+.co-items li + li {
+  border-top: 1px solid var(--border);
+}
+.co-items img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.co-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.co-item-info small {
+  display: block;
+  color: var(--muted);
+}

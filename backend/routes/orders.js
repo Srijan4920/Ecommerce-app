@@ -1,6 +1,7 @@
 const express = require("express");
 const Cart = require("../models/Cart");
 const Order = require("../models/Order");
+const Address = require("../models/Address");
 const auth = require("../middleware/auth");
 
 const mongoose = require("mongoose");
@@ -23,14 +24,32 @@ function formatOrder(order) {
   return obj;
 }
 
-// POST /api/orders  { name, phone, address }
-// The order is built from the cart stored in the database, so the
-// total can't be faked by the browser.
+// POST /api/orders  { addressId }
+// The order is built from the cart stored in the database AND from one of the user's
+// saved addresses, so neither the total nor the delivery details can be faked by the browser.
+// (Older versions of the site sent { name, phone, address } as text. That still works.)
 router.post("/", async (req, res) => {
   try {
-    const { name, phone, address } = req.body;
-    if (!name?.trim() || !phone?.trim() || !address?.trim()) {
-      return res.status(400).json({ error: "Name, phone and address are required" });
+    let { addressId, name, phone, address } = req.body;
+
+    if (addressId !== undefined) {
+      if (!mongoose.isValidObjectId(addressId)) {
+        return res.status(400).json({ error: "Please choose a delivery address" });
+      }
+      // user: req.user.id means people can only use their own addresses
+      const saved = await Address.findOne({ _id: addressId, user: req.user.id });
+      if (!saved) {
+        return res.status(404).json({ error: "Delivery address not found. Please choose another one." });
+      }
+      name = saved.fullName;
+      phone = saved.phone;
+      address = `${saved.house}, ${saved.street}, ${saved.city}, ${saved.state} - ${saved.pincode}`;
+    }
+
+    // anything that is not text counts as missing
+    [name, phone, address] = [name, phone, address].map((v) => (typeof v === "string" ? v : ""));
+    if (!name.trim() || !phone.trim() || !address.trim()) {
+      return res.status(400).json({ error: "A delivery address is required" });
     }
 
     const cart = await Cart.findOne({ user: req.user.id }).populate("items.product");

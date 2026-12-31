@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import SearchBox from "./SearchBox.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 
@@ -15,20 +15,6 @@ export default function Navbar() {
   const [searchParams] = useSearchParams();
 
   const activeCategory = location.pathname === "/" ? searchParams.get("category") || "" : null;
-  const [query, setQuery] = useState(searchParams.get("search") || "");
-
-  // Keep the search box in sync with the address bar (e.g. after clicking a category)
-  useEffect(() => {
-    setQuery(location.pathname === "/" ? searchParams.get("search") || "" : "");
-  }, [location.pathname, searchParams]);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("search", query.trim());
-    const text = params.toString();
-    navigate(text ? `/?${text}` : "/");
-  };
 
   const handleLogout = () => {
     logout();
@@ -42,16 +28,7 @@ export default function Navbar() {
           Shop<span>Easy</span>
         </Link>
 
-        <form className="search-form" onSubmit={handleSearch} role="search">
-          <input
-            type="search"
-            placeholder="Search products..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search products"
-          />
-          <button type="submit">Search</button>
-        </form>
+        <SearchBox />
 
         <nav className="nav-links">
           {user ? (

@@ -1,0 +1,81 @@
+/* Search box suggestions dropdown */
+.search-form {
+  position: relative; /* the dropdown is placed relative to the box */
+  z-index: 20;
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.suggestions-hint,
+.suggestions-empty {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.suggestions-hint {
+  padding-bottom: 2px;
+  font-weight: 600;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.suggestion.active {
+  background: #fff7e6;
+}
+.suggestion img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.suggestion-text {
+  flex: 1;
+  min-width: 0;
+}
+.suggestion-name {
+  display: block;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggestion-name mark {
+  background: none;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.suggestion small {
+  color: var(--muted);
+}
+.suggestion strong {
+  flex: none;
+  font-size: 0.9rem;
+}
+.suggestion.see-all {
+  border-top: 1px solid var(--border);
+  color: #0b6bcb;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.suggestion.see-all.active {
+  background: var(--bg);
+}

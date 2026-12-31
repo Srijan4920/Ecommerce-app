@@ -2,6 +2,10 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Cart = require("../models/Cart");
+const Order = require("../models/Order");
+const Address = require("../models/Address");
+const Wishlist = require("../models/Wishlist");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
@@ -17,6 +21,11 @@ const publicUser = (user) => ({
   phone: user.phone || "",
   dateOfBirth: user.dateOfBirth || "",
   gender: user.gender || "",
+  notifications: {
+    orderUpdates: user.notifications?.orderUpdates ?? true,
+    offers: user.notifications?.offers ?? false,
+    newsletter: user.notifications?.newsletter ?? false,
+  },
 });
 
 // POST /api/auth/signup
@@ -135,6 +144,87 @@ router.put("/profile", auth, async (req, res) => {
     res.json({ user: publicUser(user) });
   } catch (err) {
     res.status(500).json({ error: "Could not update profile" });
+  }
+});
+
+// PUT /api/auth/password  -> change the password
+// body: { currentPassword, newPassword }
+router.put("/password", auth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string" || !currentPassword || !newPassword) {
+      return res.status(400).json({ error: "Current and new password are required" });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: "New password must be at least 6 characters" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    // we use 400 (not 401) for a wrong password so the site does not log the user out
+    const match = await bcrypt.compare(currentPassword, user.password);
+    if (!match) return res.status(400).json({ error: "Your current password is incorrect" });
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ error: "The new password must be different from the current one" });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10); // always store the hash
+    await user.save();
+    res.json({ message: "Password changed successfully" });
+  } catch (err) {
+    res.status(500).json({ error: "Could not change the password" });
+  }
+});
+
+// PUT /api/auth/notifications  -> save notification preferences
+// body: any of { orderUpdates, offers, newsletter } as true / false
+router.put("/notifications", auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    for (const key of ["orderUpdates", "offers", "newsletter"]) {
+      if (req.body[key] === undefined) continue;
+      if (typeof req.body[key] !== "boolean") {
+        return res.status(400).json({ error: "Preferences must be true or false" });
+      }
+      user.notifications[key] = req.body[key];
+    }
+    await user.save();
+    res.json({ user: publicUser(user) });
+  } catch (err) {
+    res.status(500).json({ error: "Could not save your preferences" });
+  }
+});
+
+// DELETE /api/auth/account  -> permanently delete the account and everything linked to it
+// body: { password }  (the password must be typed again to confirm)
+router.delete("/account", auth, async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({ error: "Please enter your password to confirm" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    const match = await bcrypt.compare(password, user.password);
+    if (!match) return res.status(400).json({ error: "Incorrect password" });
+
+    // remove the user's data first, then the user
+    await Promise.all([
+      Cart.deleteMany({ user: user._id }),
+      Wishlist.deleteMany({ user: user._id }),
+      Address.deleteMany({ user: user._id }),
+      Order.deleteMany({ user: user._id }),
+    ]);
+    await user.deleteOne();
+
+    res.json({ message: "Your account has been deleted" });
+  } catch (err) {
+    res.status(500).json({ error: "Could not delete the account" });
   }
 });
 

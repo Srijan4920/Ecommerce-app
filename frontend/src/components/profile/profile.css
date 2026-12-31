@@ -890,3 +890,136 @@ a.pf-item-name:hover {
     font-size: 0.82rem;
   }
 }
+
+/* ---------- Account settings ---------- */
+.pf-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pf-setting .pf-panel-head {
+  margin-bottom: 0;
+}
+.pf-setting .pf-panel-head + .pf-info-grid {
+  margin-top: 16px;
+}
+.pf-hint {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.pf-form-grid.single {
+  grid-template-columns: minmax(0, 420px);
+}
+.pf-show-pass {
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+.pf-setting .pf-form-actions {
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* on/off switches */
+.pf-toggles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pf-toggles li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+.pf-toggles li + li {
+  border-top: 1px solid var(--border);
+}
+.pf-toggles strong {
+  display: block;
+}
+.pf-toggles small {
+  color: var(--muted);
+}
+.pf-switch {
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.pf-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.pf-switch.on {
+  background: var(--success);
+}
+.pf-switch.on span {
+  transform: translateX(20px);
+}
+.pf-switch:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.pf-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* logout + danger zone */
+.btn.pf-btn-logout {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: var(--danger);
+}
+.btn.pf-btn-logout:hover {
+  background: #fee2e2;
+}
+.pf-danger {
+  border-color: #fecaca;
+}
+.pf-danger-text {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.btn.pf-btn-outline-danger {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+.btn.pf-btn-outline-danger:hover {
+  background: #fef2f2;
+}
+.pf-delete-box {
+  max-width: 420px;
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fffafa;
+}
+.pf-delete-box .pf-form-actions {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .pf-form-grid.single {
+    grid-template-columns: 1fr;
+  }
+  .pf-delete-box {
+    max-width: none;
+  }
+}

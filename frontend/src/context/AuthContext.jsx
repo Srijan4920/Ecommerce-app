@@ -24,6 +24,13 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
+  // The api helper fires this event when the server rejects our token (session expired)
+  useEffect(() => {
+    const handleExpired = () => setUser(null);
+    window.addEventListener("auth:expired", handleExpired);
+    return () => window.removeEventListener("auth:expired", handleExpired);
+  }, []);
+
   const login = async (email, password) => {
     const res = await api.post("/auth/login", { email, password });
     localStorage.setItem("token", res.data.token);
@@ -36,6 +43,8 @@ export function AuthProvider({ children }) {
     setUser(res.data.user);
   };
 
+  // Logging out clears the saved token and the user. The cart and wishlist contexts
+  // watch the user, so they empty themselves too.
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);

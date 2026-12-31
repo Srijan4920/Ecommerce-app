@@ -7,6 +7,7 @@ import ProfileSidebar from "../components/profile/ProfileSidebar.jsx";
 import PersonalInfo from "../components/profile/PersonalInfo.jsx";
 import SectionPlaceholder from "../components/profile/SectionPlaceholder.jsx";
 import AddressSection from "../components/profile/AddressSection.jsx";
+import AccountSettings from "../components/profile/AccountSettings.jsx";
 import WishlistSection from "../components/profile/WishlistSection.jsx";
 import OrdersSection from "../components/profile/OrdersSection.jsx";
 import "../components/profile/profile.css";
@@ -65,6 +66,13 @@ export default function Profile() {
         return <OrdersSection />;
       case "wishlist":
         return <WishlistSection />;
+      case "settings":
+        return (
+          <AccountSettings
+            onEditInfo={() => setSearchParams({ tab: "personal", edit: "1" })}
+            onLogout={handleLogout}
+          />
+        );
       default: {
         const tab = TABS.find((t) => t.id === activeTab);
         return <SectionPlaceholder title={tab.label} icon={tab.icon} />;
